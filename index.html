@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENGLISH MASTER</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #f0f4f8; color: #1e293b; line-height: 1.5; }
+  
+  .navbar { background: #ffffff; padding: 15px 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+  .logo { font-size: 20px; font-weight: 900; color: #4f46e5; }
+  .exit-btn { display: none; background: #e2e8f0; color: #334155; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .exit-btn.show { display: block; }
+  .exit-btn:hover { background: #ef4444; color: #fff; }
+  
+  .container { max-width: 700px; margin: 20px auto; padding: 0 15px; }
+  
+  .card { background: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 20px; margin-bottom: 16px; border: 1px solid #e2e8f0; }
+  
+  .btn { display: block; width: 100%; padding: 16px; background: #4f46e5; color: #ffffff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 12px; text-align: center; }
+  .btn:hover { background: #4338ca; }
+  .btn-success { background: #10b981; }
+  .btn-success:hover { background: #059669; }
+  .btn-secondary { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-box { background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; }
+  .stat-label { font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+  .stat-value { font-size: 24px; font-weight: 800; margin-top: 5px; color: #4f46e5; }
+  
+  .section-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+  
+  .unit-card { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .unit-card:hover { border-color: #4f46e5; box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+  .unit-icon { width: 40px; height: 40px; background: #e0e7ff; color: #4f46e5; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+  .unit-info { flex-grow: 1; }
+  .unit-title { font-size: 16px; font-weight: 700; }
+  .unit-desc { font-size: 13px; color: #64748b; }
+  .status-badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 12px; background: #f1f5f9; color: #64748b; }
+  .status-mastered { background: #d1fae5; color: #065f46; }
+  .status-completed { background: #dbeafe; color: #1e40af; }
+  
+  .progress-bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: #4f46e5; border-radius: 4px; transition: width 0.3s ease; }
+  
+  .q-text { font-size: 20px; font-weight: 700; margin-bottom: 20px; line-height: 1.4; }
+  .option-btn { width: 100%; padding: 16px; background: #fff; border: 2px solid #e2e8f0; color: #334155; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 10px; text-align: left; transition: all 0.2s; }
+  .option-btn:hover:not(:disabled) { border-color: #4f46e5; background: #f8fafc; }
+  .option-btn:disabled { cursor: not-allowed; }
+  .option-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+  .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; text-decoration: line-through; }
+  
+  .feedback { margin-top: 16px; padding: 16px; border-radius: 12px; font-weight: 600; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d1fae5; color: #065f46; }
+  .feedback.wrong { background: #fee2e2; color: #991b1b; }
+  
+  .result-box { text-align: center; padding: 40px 20px; }
+  .result-icon { font-size: 60px; margin-bottom: 10px; }
+  .result-score { font-size: 48px; font-weight: 900; color: #4f46e5; margin: 10px 0; }
+  .result-msg { font-size: 16px; color: #64748b; margin-bottom: 20px; }
+  
+  .mistakes-list { margin-top: 24px; text-align: left; background: #fff5f5; border: 1px solid #fed7d7; border-radius: 12px; padding: 16px; }
+  .mistakes-list h3 { color: #ef4444; font-size: 14px; margin-bottom: 12px; }
+  .mistake-item { background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid #ef4444; font-size: 14px; }
+  
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">ENGLISH MASTER</div>
+  <button class="exit-btn" id="exitBtn" onclick="exitToHome()">&#8592; Chiqish</button>
+</nav>
+
+<div class="container" id="app">Yuklanmoqda...</div>
+
+<script>
+// 1. MA'LUMOTLAR
+var units = [
+  {id:1, t:"Irregular Nouns", d:"Noto'g'ri otlar", q:[
+    {t:"\"Child\" ko'pligi?", o:["Childs", "Children", "Childes"], c:1, x:"Child -> Children."},
+    {t:"\"Tooth\" ko'pligi?", o:["Teeth", "Toothes", "Tooths"], c:0, x:"Tooth -> Teeth."},
+    {t:"\"Mouse\" ko'pligi?", o:["Mouses", "Mice", "Mousies"], c:1, x:"Mouse -> Mice."},
+    {t:"\"Woman\" ko'pligi?", o:["Womans", "Women", "Womes"], c:1, x:"Woman -> Women."},
+    {t:"\"Foot\" ko'pligi?", o:["Feet", "Foots", "Footes"], c:0, x:"Foot -> Feet."}
+  ]},
+  {id:2, t:"There is / There are", d:"Bor / mavjud", q:[
+    {t:"\"There ___ a book.\"", o:["is", "are", "am"], c:0, x:"Book birlik."},
+    {t:"\"There ___ three books.\"", o:["is", "are", "am"], c:1, x:"Books ko'plik."},
+    {t:"\"___ there many students?\"", o:["Is", "Are", "Do"], c:1, x:"Students ko'plik."},
+    {t:"\"There ___ not any milk.\"", o:["is", "are", "were"], c:0, x:"Milk sanalmaydi."},
+    {t:"\"There ___ a lot of water.\"", o:["is", "are", "were"], c:0, x:"Water sanalmaydi."}
+  ]},
+  {id:3, t:"Have / Has", d:"Egalik", q:[
+    {t:"\"She ___ a garden.\"", o:["have", "has", "is"], c:1, x:"She bilan has."},
+    {t:"\"I ___ a car.\"", o:["have", "has", "is"], c:0, x:"I bilan have."},
+    {t:"\"He ___ a new phone.\"", o:["have", "has", "is"], c:1, x:"He bilan has."},
+    {t:"\"They ___ a lot of friends.\"", o:["has", "have", "is"], c:1, x:"They bilan have."},
+    {t:"\"It ___ four legs.\"", o:["have", "has", "are"], c:1, x:"It bilan has."}
+  ]},
+  {id:4, t:"Articles", d:"Artikllar", q:[
+    {t:"\"___ apple a day...\"", o:["A", "An", "The"], c:1, x:"Apple unli bilan boshlanadi."},
+    {t:"\"___ sun rises in the east.\"", o:["A", "An", "The"], c:2, x:"Yagona narsa uchun The."},
+    {t:"\"I have ___ dog.\"", o:["A", "An", "The"], c:0, x:"Dog undosh bilan."},
+    {t:"\"He is ___ best student.\"", o:["A", "An", "The"], c:2, x:"Superlative darajada The."},
+    {t:"\"She plays ___ guitar well.\"", o:["A", "An", "The"], c:2, x:"Cholg'u asboblari oldidan The."}
+  ]},
+  {id:5, t:"Plural Nouns", d:"Ko'plik", q:[
+    {t:"\"Box\" ko'pligi?", o:["Boxs", "Boxes", "Boxies"], c:1, x:"X dan keyin -es."},
+    {t:"\"City\" ko'pligi?", o:["Citys", "Cities", "Cityes"], c:1, x:"Y unlidan oldin -ies."},
+    {t:"\"Leaf\" ko'pligi?", o:["Leafs", "Leaves", "Leafes"], c:1, x:"Fe bilan tugasa -ves."},
+    {t:"\"Bus\" ko'pligi?", o:["Buses", "Buss", "Busies"], c:0, x:"S dan keyin -es."},
+    {t:"\"Photo\" ko'pligi?", o:["Photos", "Photoes", "Photoies"], c:0, x:"Photo qisqartma, faqat -s."}
+  ]},
+  {id:6, t:"Pronouns", d:"Olmoshlar", q:[
+    {t:"\"___ am a teacher.\"", o:["He", "I", "She"], c:1, x:"Men -> I."},
+    {t:"\"___ are my friends.\"", o:["They", "It", "She"], c:0, x:"Ular -> They."},
+    {t:"\"___ is a cat.\"", o:["She", "He", "It"], c:2, x:"Jonsiz -> It."},
+    {t:"\"___ is my sister.\"", o:["He", "She", "They"], c:1, x:"U (ayol) -> She."},
+    {t:"\"___ like apples.\"", o:["I", "He", "She"], c:0, x:"Men -> I."}
+  ]},
+  {id:7, t:"Verb to be", d:"Bo'lish fe'li", q:[
+    {t:"\"I ___ happy.\"", o:["is", "am", "are"], c:1, x:"I bilan am."},
+    {t:"\"She ___ sad.\"", o:["is", "am", "are"], c:0, x:"She bilan is."},
+    {t:"\"They ___ here.\"", o:["is", "am", "are"], c:2, x:"They bilan are."},
+    {t:"\"We ___ friends.\"", o:["is", "am", "are"], c:2, x:"We bilan are."},
+    {t:"\"It ___ cold today.\"", o:["is", "am", "are"], c:0, x:"It bilan is."}
+  ]},
+  {id:8, t:"Present Simple", d:"Hozirgi oddiy", q:[
+    {t:"\"She ___ to school.\"", o:["go", "goes"], c:1, x:"She bilan -s."},
+    {t:"\"I ___ every day.\"", o:["work", "works"], c:0, x:"I bilan o'zgarmaydi."},
+    {t:"\"He ___ football.\"", o:["play", "plays"], c:1, x:"He bilan plays."},
+    {t:"\"We ___ meat.\"", o:["don't eat", "doesn't eat"], c:0, x:"We bilan don't."},
+    {t:"\"___ she speak English?\"", o:["Do", "Does"], c:1, x:"She bilan Does."}
+  ]},
+  {id:9, t:"Past Simple", d:"O'tgan oddiy", q:[
+    {t:"\"Go\" o'tgan zamon?", o:["goed", "went", "gone"], c:1, x:"Go -> went."},
+    {t:"\"I ___ to school yesterday.\"", o:["go", "went", "goes"], c:1, x:"Kecha bordim."},
+    {t:"\"They ___ football yesterday.\"", o:["play", "plays", "played"], c:2, x:"To'g'ri fe'l -ed oladi."},
+    {t:"\"___ you see him?\"", o:["Did", "Do", "Does"], c:0, x:"O'tgan zamon savolida Did."},
+    {t:"\"He ___ a new car last week.\"", o:["buy", "buys", "bought"], c:2, x:"Buy -> bought."}
+  ]},
+  {id:10, t:"Future Simple", d:"Kelasi oddiy", q:[
+    {t:"\"I ___ help you tomorrow.\"", o:["will", "would", "was"], c:0, x:"Kelajik uchun will."},
+    {t:"\"She ___ come tomorrow.\"", o:["will", "wills", "is"], c:0, x:"Kelajik uchun will."},
+    {t:"\"We ___ not forget.\"", o:["will", "wont", "dont"], c:0, x:"Inkor: will not."},
+    {t:"\"___ you go to the party?\"", o:["Will", "Do", "Are"], c:0, x:"Kelajak savolida Will."},
+    {t:"\"It ___ rain soon.\"", o:["will", "is", "does"], c:0, x:"Kelajik uchun will."}
+  ]},
+  {id:11, t:"Modal Verbs", d:"Modal fe'llar", q:[
+    {t:"\"I ___ swim well.\" (qobiliyat)", o:["must", "can", "should"], c:1, x:"Qobiliyat uchun can."},
+    {t:"\"You ___ rest.\" (maslahat)", o:["can", "must", "should"], c:2, x:"Maslahat uchun should."},
+    {t:"\"You ___ go now.\" (shart)", o:["must", "can", "may"], c:0, x:"Qat'iy shart uchun must."},
+    {t:"\"___ I come in?\" (ruxsat)", o:["Must", "May", "Should"], c:1, x:"Ruxsat uchun may."},
+    {t:"\"I ___ speak English.\" (qobiliyat)", o:["can", "must", "should"], c:0, x:"Qobiliyat uchun can."}
+  ]},
+  {id:12, t:"Prepositions", d:"Predloglar", q:[
+    {t:"\"The book is ___ the table.\"", o:["in", "on", "at"], c:1, x:"Ustida -> on."},
+    {t:"\"I live ___ Tashkent.\"", o:["in", "on", "at"], c:0, x:"Shahar ichida -> in."},
+    {t:"\"She is ___ school.\"", o:["in", "on", "at"], c:2, x:"Muassasa nuqtasi -> at."},
+    {t:"\"We meet ___ 5 o'clock.\"", o:["in", "on", "at"], c:2, x:"Soat bilan at."},
+    {t:"\"My birthday is ___ May.\"", o:["in", "on", "at"], c:0, x:"Oy bilan in."}
+  ]},
+  {id:13, t:"Question Words", d:"So'roq so'zlar", q:[
+    {t:"\"___ is your name?\"", o:["What", "Where", "Why"], c:0, x:"Ism uchun What."},
+    {t:"\"___ do you live?\"", o:["What", "Where", "When"], c:1, x:"Joy uchun Where."},
+    {t:"\"___ did you come?\"", o:["When", "Where", "What"], c:0, x:"Vaqt uchun When."},
+    {t:"\"___ are you sad?\"", o:["Why", "Who", "Where"], c:0, x:"Sabab uchun Why."},
+    {t:"\"___ old are you?\"", o:["How", "What", "Why"], c:0, x:"Yosh uchun How old."}
+  ]}
+];
+
+// 2. HOLAT VA SAQLASH
+var state = {
+  view: 'dashboard',
+  currentUnitId: null,
+  currentQuestions: [],
+  qIndex: 0,
+  score: 0,
+  mistakes: [],
+  answered: false
+};
+
+var storage = { progress: {} };
+try {
+  var saved = localStorage.getItem("englishMasterV5");
+  if (saved) {
+    storage = JSON.parse(saved);
+    if (!storage.progress) storage.progress = {};
+  }
+} catch(e) {}
+
+function saveStorage() {
+  try {
+    localStorage.setItem("englishMasterV5", JSON.stringify(storage));
+  } catch(e) {}
+}
+
+var appDiv = document.getElementById("app");
+var exitBtn = document.getElementById("exitBtn");
+
+// 3. RENDER FUNKSIYALARI
+function render(html) {
+  appDiv.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function exitToHome() {
+  state.view = 'dashboard';
+  renderApp();
+}
+
+function renderApp() {
+  if (state.view !== 'dashboard') {
+    exitBtn.classList.add('show');
+  } else {
+    exitBtn.classList.remove('show');
+  }
+
+  if (state.view === 'dashboard') renderDashboard();
+  else if (state.view === 'unit') renderUnit();
+  else if (state.view === 'quiz') renderQuiz();
+  else if (state.view === 'result') renderResult();
+}
+
+function renderDashboard() {
+  var mastered = 0;
+  var attempts = 0;
+  
+  for (var i = 0; i < units.length; i++) {
+    if (storage.progress[units[i].id] && storage.progress[units[i].id].mastered) mastered++;
+    if (storage.progress[units[i].id] && storage.progress[units[i].id].attempts > 0) {
+      attempts += storage.progress[units[i].id].attempts;
+    }
+  }
+
+  var html = '<div class="stats-grid">';
+  html += '<div class="stat-box"><div class="stat-label">Jami Unitlar</div><div class="stat-value">' + units.length + '</div></div>';
+  html += '<div class="stat-box"><div class="stat-label">O\'zlashtirilgan</div><div class="stat-value" style="color:#10b981">' + mastered + '</div></div>';
+  html += '<div class="stat-box"><div class="stat-label">Urinishlar</div><div class="stat-value">' + attempts + '</div></div>';
+  html += '<div class="stat-box"><div class="stat-label">Progress</div><div class="stat-value" style="color:#4f46e5">' + Math.round((mastered/units.length)*100) + '%</div></div>';
+  html += '</div>';
+  
+  html += '<div class="section-title">O\'qish yo\'li</div>';
+  
+  for (var i = 0; i < units.length; i++) {
+    var u = units[i];
+    var statusClass = '';
+    var statusText = 'Boshlanmagan';
+    
+    if (storage.progress[u.id]) {
+      if (storage.progress[u.id].mastered) {
+        statusClass = 'status-mastered';
+        statusText = '🏆 5/5';
+      } else if (storage.progress[u.id].attempts > 0) {
+        statusClass = 'status-completed';
+        statusText = 'Ball: ' + storage.progress[u.id].bestScore;
+      }
+    }
+    
+    html += '<div class="card unit-card" onclick="openUnit(' + u.id + ')">';
+    html += '<div class="unit-icon">' + u.id + '</div>';
+    html += '<div class="unit-info"><div class="unit-title">' + u.t + '</div><div class="unit-desc">' + u.d + '</div></div>';
+    html += '<div class="status-badge ' + statusClass + '">' + statusText + '</div>';
+    html += '</div>';
+  }
+  
+  render(html);
+}
+
+function renderUnit() {
+  var u = units.find(function(x) { return x.id === state.currentUnitId; });
+  var prog = storage.progress[u.id] || {};
+  
+  var html = '<div class="card">';
+  html += '<h2 style="font-size:24px; font-weight:800;">Unit ' + u.id + ': ' + u.t + '</h2>';
+  html += '<p style="color:#64748b; margin-bottom:20px;">' + u.d + '</p>';
+  html += '<div style="display:flex; gap:16px; border-top:1px solid #e2e8f0; padding-top:16px;">';
+  html += '<div style="flex:1; text-align:center;"><div style="font-size:12px; color:#64748b;">Urinishlar</div><div style="font-size:20px; font-weight:800;">' + (prog.attempts || 0) + '</div></div>';
+  html += '<div style="flex:1; text-align:center;"><div style="font-size:12px; color:#64748b;">Eng yaxshi</div><div style="font-size:20px; font-weight:800; color:#4f46e5;">' + (prog.bestScore || 0) + '/5</div></div>';
+  html += '</div></div>';
+  
+  html += '<button class="btn" onclick="startTest()">🎯 Testni boshlash (5 savol)</button>';
+  
+  if (prog.mistakes && prog.mistakes.length > 0) {
+    html += '<button class="btn btn-secondary" style="color:#ef4444;" onclick="startMistakes()">🧠 Xatolarim ustida ishlash (' + prog.mistakes.length + ' ta)</button>';
+  }
+  
+  render(html);
+}
+
+function renderQuiz() {
+  var u = units.find(function(x) { return x.id === state.currentUnitId; });
+  var q = state.currentQuestions[state.qIndex];
+  var progress = (state.qIndex / state.currentQuestions.length) * 100;
+  
+  var html = '<div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:#64748b; margin-bottom:8px;">';
+  html += '<span>' + (u ? u.t : 'Test') + '</span>';
+  html += '<span>Savol ' + (state.qIndex + 1) + ' / ' + state.currentQuestions.length + '</span></div>';
+  
+  html += '<div class="progress-bar"><div class="progress-fill" style="width:' + progress + '%;"></div></div>';
+  
+  html += '<div class="card">';
+  html += '<div class="q-text">' + q.t + '</div>';
+  
+  for (var i = 0; i < q.o.length; i++) {
+    html += '<button class="option-btn" id="opt-' + i + '" onclick="selectAnswer(' + i + ')">' + q.o[i] + '</button>';
+  }
+  
+  html += '<div class="feedback" id="feedback"></div>';
+  html += '<button class="btn btn-success hidden" id="next-btn" onclick="nextQuestion()">Keyingi →</button>';
+  html += '</div>';
+  
+  render(html);
+}
+
+function renderResult() {
+  var u = units.find(function(x) { return x.id === state.currentUnitId; });
+  var total = state.currentQuestions.length;
+  var score = state.score;
+  
+  var msg = '', icon = '';
+  if (score === total) { msg = "Mukammal natija!"; icon = "🏆"; }
+  else if (score >= 3) { msg = "Juda yaxshi ish!"; icon = "🎉"; }
+  else { msg = "Mavzuni qaytadan o'rganish kerak."; icon = "📚"; }
+  
+  var html = '<div class="card result-box">';
+  html += '<div class="result-icon">' + icon + '</div>';
+  html += '<h2 style="font-size:20px; font-weight:800;">' + msg + '</h2>';
+  html += '<div class="result-score">' + score + ' / ' + total + '</div>';
+  html += '<p class="result-msg">To\'g\'rilik: ' + Math.round((score/total)*100) + '%</p>';
+  
+  if (state.mistakes.length > 0) {
+    html += '<div class="mistakes-list">';
+    html += '<h3>❌ Xatolar tahlili (' + state.mistakes.length + ' ta)</h3>';
+    for (var i = 0; i < state.mistakes.length; i++) {
+      var m = state.mistakes[i];
+      html += '<div class="mistake-item">';
+      html += '<div style="font-weight:700;">' + m.t + '</div>';
+      html += '<div style="color:#ef4444;">✕ ' + m.chosen + '</div>';
+      html += '<div style="color:#10b981;">✓ ' + m.o[m.c] + '</div>';
+      if (m.x) html += '<div style="margin-top:4px; color:#64748b; font-size:12px;">💡 ' + m.x + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+  } else {
+    html += '<div style="background:#d1fae5; color:#065f46; padding:12px; border-radius:8px; font-weight:700; margin-bottom:16px;">✅ Hech qanday xato yo\'q!</div>';
+  }
+  
+  html += '<button class="btn" onclick="startTest()">🔄 Qayta topshirish</button>';
+  html += '<button class="btn btn-secondary" onclick="openUnit(' + u.id + ')">Unitga qaytish</button>';
+  html += '</div>';
+  
+  render(html);
+}
+
+// 4. MANTIQ
+function openUnit(id) {
+  state.currentUnitId = id;
+  state.view = 'unit';
+  renderApp();
+}
+
+function startTest() {
+  var u = units.find(function(x) { return x.id === state.currentUnitId; });
+  state.currentQuestions = [];
+  for (var i = 0; i < u.q.length; i++) state.currentQuestions.push(u.q[i]);
+  
+  // Aralashtirish
+  for (var i = state.currentQuestions.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var temp = state.currentQuestions[i];
+    state.currentQuestions[i] = state.currentQuestions[j];
+    state.currentQuestions[j] = temp;
+  }
+  
+  state.qIndex = 0;
+  state.score = 0;
+  state.mistakes = [];
+  state.answered = false;
+  state.view = 'quiz';
+  renderApp();
+}
+
+function startMistakes() {
+  var prog = storage.progress[state.currentUnitId];
+  if (!prog || !prog.mistakes || prog.mistakes.length === 0) return;
+  
+  state.currentQuestions = [];
+  for (var i = 0; i < prog.mistakes.length; i++) state.currentQuestions.push(prog.mistakes[i]);
+  
+  state.qIndex = 0;
+  state.score = 0;
+  state.mistakes = [];
+  state.answered = false;
+  state.view = 'quiz';
+  renderApp();
+}
+
+function selectAnswer(index) {
+  if (state.answered) return;
+  state.answered = true;
+  
+  var q = state.currentQuestions[state.qIndex];
+  var btns = document.getElementsByClassName("option-btn");
+  for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+  
+  var isCorrect = index === q.c;
+  var fb = document.getElementById("feedback");
+  var nextBtn = document.getElementById("next-btn");
+  
+  if (isCorrect) {
+    document.getElementById("opt-" + index).classList.add("correct");
+    state.score++;
+    fb.className = "feedback show correct";
+    fb.innerHTML = "✅ To'g'ri javob!" + (q.x ? "<br><br>💡 " + q.x : "");
+  } else {
+    document.getElementById("opt-" + index).classList.add("wrong");
+    document.getElementById("opt-" + q.c).classList.add("correct");
+    
+    var m = { t: q.t, o: q.o, c: q.c, chosen: q.o[index], x: q.x };
+    state.mistakes.push(m);
+    
+    fb.className = "feedback show wrong";
+    fb.innerHTML = "❌ Noto'g'ri javob!<br>To'g'ri javob: " + q.o[q.c] + (q.x ? "<br><br>💡 " + q.x : "");
+  }
+  
+  nextBtn.className = "btn btn-success";
+}
+
+function nextQuestion() {
+  state.qIndex++;
+  state.answered = false;
+  
+  if (state.qIndex < state.currentQuestions.length) {
+    state.view = 'quiz';
+    renderApp();
+  } else {
+    finishTest();
+  }
+}
+
+function finishTest() {
+  var u = units.find(function(x) { return x.id === state.currentUnitId; });
+  if (!storage.progress[u.id]) storage.progress[u.id] = { attempts: 0, bestScore: 0, mastered: false, mistakes: [] };
+  
+  var prog = storage.progress[u.id];
+  prog.attempts++;
+  if (state.score > prog.bestScore) prog.bestScore = state.score;
+  if (state.score === state.currentQuestions.length) prog.mastered = true;
+  
+  prog.mistakes = state.mistakes;
+  saveStorage();
+  
+  state.view = 'result';
+  renderApp();
+}
+
+// ISHGA TUSHIRISH
+renderApp();
+</script>
+
+</body>
+</html>
